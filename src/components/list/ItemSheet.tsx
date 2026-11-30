@@ -112,14 +112,14 @@ function ItemPrices({ itemKey, name }: { itemKey: string; name: string }) {
         <p className="muted">{s.prices.none}</p>
       )}
       <div className={priceCss.addPrice} aria-label={s.prices.addTitle} role="group">
-        <select className="select" value={store} onChange={(e) => setStore(e.target.value as StoreId)} aria-label={s.receipt.store}>
+        <select className="select" value={store} onChange={(e) => setStore(e.target.value as StoreId)} aria-label={s.prices.store}>
           {STORE_LIST.map((st) => (
             <option key={st.id} value={st.id}>
               {st.name}
             </option>
           ))}
         </select>
-        <input className="input" inputMode="decimal" placeholder="KM" aria-label={s.receipt.price} value={price} onChange={(e) => setPrice(e.target.value)} />
+        <input className="input" inputMode="decimal" placeholder="KM" aria-label={s.prices.price} value={price} onChange={(e) => setPrice(e.target.value)} />
         <input className="input" placeholder={s.prices.unitPlaceholder} aria-label={s.list.amount} value={unit} onChange={(e) => setUnit(e.target.value)} />
         <button type="button" className="btn" disabled={amount === null} onClick={add}>
           {s.prices.add}

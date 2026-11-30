@@ -1,4 +1,7 @@
 import type { IssuuSource } from '../lib/issuu';
+
+/** Sales are checked for this city (catalogs and prices differ by region); the Action may set CITY. */
+export const CITY = 'Sarajevo';
 import type { StoreId } from '../types';
 
 export interface Store {

@@ -21,18 +21,10 @@ export function parseWeeklyDeals(v: unknown): WeeklyDeals | null {
   return { generatedAt: w.generatedAt, city: typeof w.city === 'string' ? w.city : '', stores: w.stores };
 }
 
-/**
- * Stores to take from the weekly file: the file must be new to this phone, and a
- * store checked by hand on the same day or later keeps its own sales.
- */
-export function storesToTake(file: WeeklyDeals, lastSeen: number, checkedOn: (s: StoreId) => string | null): StoreId[] {
+/** Stores to take from the weekly file: all that were checked, if the file is new to this phone. */
+export function storesToTake(file: WeeklyDeals, lastSeen: number): StoreId[] {
   if (file.generatedAt <= lastSeen) return [];
-  const fileDay = toYmd(new Date(file.generatedAt));
-  return STORES.filter((s) => {
-    if (!Array.isArray(file.stores[s])) return false;
-    const mine = checkedOn(s);
-    return !mine || mine < fileDay;
-  });
+  return STORES.filter((s) => Array.isArray(file.stores[s]));
 }
 
 /** Loads deals.json (if newer) into this phone's sales. Quietly does nothing offline. */
@@ -46,7 +38,7 @@ export async function syncWeeklyDeals(d: MealsDb = db): Promise<number> {
     return 0;
   }
   if (!file) return 0;
-  const take = storesToTake(file, Number(getItem('weeklyDeals') ?? 0), (s) => getItem(`dealsChecked:${s}`));
+  const take = storesToTake(file, Number(getItem('weeklyDeals') ?? 0));
   // Keys are checked again against this phone's catalog (it may differ from the starter one).
   const catalog = new Map((await d.catalog.toArray()).map((c) => [c.key, c]));
   let n = 0;

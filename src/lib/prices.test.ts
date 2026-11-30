@@ -3,7 +3,6 @@ import type { CatalogItem, Deal, PriceRecord } from '../types';
 import {
   activeDeals,
   cleanDeals,
-  cleanReceipt,
   dealsByKey,
   discount,
   formatKm,
@@ -93,20 +92,4 @@ describe('prices', () => {
     expect(out[1]).toMatchObject({ name: 'Bušilica', key: null, category: null });
   });
 
-  it('cleans a receipt from the AI', () => {
-    const r = cleanReceipt(
-      {
-        store: 'penny',
-        date: '2026-10-28',
-        items: [
-          { name: 'Pileća prsa', price: 12.9, unit: 'kg', key: 'piletina' },
-          { name: 'Kesa', price: 0, unit: '', key: null },
-        ],
-      },
-      catalog,
-    );
-    expect(r.store).toBe('penny');
-    expect(r.lines).toEqual([{ name: 'Pileća prsa', price: 12.9, unit: 'kg', key: 'piletina', category: 'meso' }]);
-    expect(cleanReceipt({ store: 'lidl', items: [] }, catalog).store).toBe('ostalo');
-  });
 });

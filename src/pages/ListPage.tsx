@@ -20,10 +20,8 @@ import {
 } from '../db/actions';
 import { db } from '../db/db';
 import { groupByCategory, listToText } from '../lib/list';
-import { getApiKey } from '../lib/aiKey';
 import { today } from '../lib/dates';
 import { activeDeals, dealsByKey } from '../lib/prices';
-import { useReceiptScan } from '../components/prices/ReceiptScan';
 import { formatQtyList } from '../lib/units';
 import { s } from '../strings';
 import type { ListItem } from '../types';
@@ -34,7 +32,6 @@ export function ListPage() {
   const categories = useLiveQuery(() => db.categories.orderBy('order').toArray(), []);
   const catalog = useLiveQuery(() => db.catalog.toArray(), []);
   const deals = useLiveQuery(() => db.deals.toArray(), []);
-  const receipt = useReceiptScan();
   const [editing, setEditing] = useState<ListItem | null>(null);
   const [menu, setMenu] = useState(false);
   const toast = useToast();
@@ -180,17 +177,6 @@ export function ListPage() {
             <button
               type="button"
               className="btn"
-              disabled={!getApiKey()}
-              onClick={() => {
-                setMenu(false);
-                receipt.scan();
-              }}
-            >
-              {s.deals.receipt}
-            </button>
-            <button
-              type="button"
-              className="btn"
               disabled={!done.length}
               onClick={async () => {
                 await clearChecked();
@@ -214,7 +200,6 @@ export function ListPage() {
         </Sheet>
       )}
 
-      {receipt.element}
     </Page>
   );
 }

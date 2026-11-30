@@ -1,4 +1,4 @@
-import { STORES, type CatalogItem, type CategoryId, type Deal, type PriceRecord, type StoreId } from '../types';
+import { type CatalogItem, type Deal, type PriceRecord, type StoreId } from '../types';
 import { normalizeKey } from './units';
 
 /** Discounts from this percentage up count as "really off price". */
@@ -127,38 +127,4 @@ export function cleanDeals(raw: RawDeal[], store: StoreId, catalog: Map<string, 
     });
   }
   return out;
-}
-
-export interface RawReceipt {
-  store?: unknown;
-  date?: unknown;
-  items?: { name?: unknown; price?: unknown; unit?: unknown; key?: unknown }[];
-}
-
-/** One receipt line as shown for checking before saving. */
-export interface ReceiptLine {
-  name: string;
-  price: number;
-  unit: string;
-  key: string | null;
-  category: CategoryId | null;
-}
-
-export interface Receipt {
-  store: StoreId;
-  date: string | null;
-  lines: ReceiptLine[];
-}
-
-export function cleanReceipt(raw: RawReceipt, catalog: Map<string, CatalogItem>): Receipt {
-  const store = STORES.find((s) => s === raw.store) ?? 'ostalo';
-  const lines: ReceiptLine[] = [];
-  for (const i of raw.items ?? []) {
-    const name = text(i.name);
-    const price = positive(i.price);
-    if (!name || price === null) continue;
-    const key = catalogKey(i.key, catalog);
-    lines.push({ name, price, unit: text(i.unit) || 'kom', key, category: key ? catalog.get(key)!.category : null });
-  }
-  return { store, date: ymdOrNull(raw.date), lines };
 }

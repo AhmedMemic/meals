@@ -8,11 +8,17 @@ import { MealEditPage } from './pages/MealEditPage';
 import { MealsPage } from './pages/MealsPage';
 import { MorePage } from './pages/MorePage';
 import { PlanPage } from './pages/PlanPage';
+import { removeItem } from './lib/storage';
 import { syncWeeklyDeals } from './lib/weeklyDeals';
 
 export function App() {
   // Thursday's sales (GitHub Action) are picked up whenever the app opens.
   useEffect(() => void syncWeeklyDeals(), []);
+  // The app no longer calls Claude itself: forget a key and city saved by an older version.
+  useEffect(() => {
+    removeItem('apiKey');
+    removeItem('city');
+  }, []);
 
   return (
     <HashRouter>

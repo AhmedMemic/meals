@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MealsDb } from '../db/db';
-import { getItem, setItem } from './storage';
+import { getItem } from './storage';
 import { parseWeeklyDeals, storesToTake, syncWeeklyDeals, type WeeklyDeals } from './weeklyDeals';
 
 const thursday = new Date(2026, 9, 29, 6, 0).getTime();
@@ -22,10 +22,9 @@ describe('weekly deals', () => {
     expect(parseWeeklyDeals(file)?.city).toBe('Sarajevo');
   });
 
-  it('takes new files, but not over a store checked by hand that day or later', () => {
-    const checked = { bingo: '2026-10-29', mercator: '2026-10-28' } as Record<string, string>;
-    expect(storesToTake(file, 0, (s) => checked[s] ?? null)).toEqual(['mercator']);
-    expect(storesToTake(file, thursday, () => null)).toEqual([]);
+  it('takes every checked store from a file that is new to the phone', () => {
+    expect(storesToTake(file, 0)).toEqual(['bingo', 'mercator']);
+    expect(storesToTake(file, thursday)).toEqual([]);
   });
 
   it('loads the file into the database once, re-checking keys against the local catalog', async () => {
@@ -39,7 +38,6 @@ describe('weekly deals', () => {
     });
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(file)));
     vi.stubGlobal('fetch', fetchMock);
-    setItem('dealsChecked:mercator', '2026-10-30');
 
     expect(await syncWeeklyDeals(d)).toBe(2);
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/deals\.json$/), { cache: 'no-store' });

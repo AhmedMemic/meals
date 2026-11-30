@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       check_sales:
-        description: 'Check store sales now (uses the Claude API key secret)'
+        description: 'Check store sales now (Claude Code on the Claude subscription)'
         type: boolean
         default: false
 
@@ -39,10 +39,14 @@ jobs:
       # refreshed by Claude on Thursdays (stores that fail keep last week's).
       - name: Last published sales
         run: curl -sfL https://ahmedmemic.github.io/meals/deals.json -o public/deals.json || echo "No deals.json yet"
+      - name: Install Claude Code
+        if: github.event_name == 'schedule' || inputs.check_sales
+        run: npm install -g @anthropic-ai/claude-code
       - name: Check sales with Claude
         if: github.event_name == 'schedule' || inputs.check_sales
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # From `claude setup-token` (Pro/Max subscription), no API credits.
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CITY: Sarajevo
           TZ: Europe/Sarajevo
         run: npm run deals

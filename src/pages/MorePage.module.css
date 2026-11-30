@@ -38,14 +38,3 @@
   font-size: var(--fs-xs);
   color: var(--faint);
 }
-
-.keyForm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.cityField {
-  display: block;
-  margin-top: var(--space-4);
-}
