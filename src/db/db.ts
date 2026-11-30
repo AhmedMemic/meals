@@ -2,7 +2,7 @@ import Dexie, { type Table, type Transaction } from 'dexie';
 import type { CatalogItem, Category, Deal, ListItem, Meal, PlanEntry, PriceRecord, SavedWeek } from '../types';
 import { STARTER_CATEGORIES } from '../data/categories';
 import { STARTER_CATALOG } from '../data/catalog';
-import { MORE_MEALS, STARTER_MEALS } from '../data/meals';
+import { MORE_MEALS, NOTES_BEFORE_RECIPES, STARTER_MEALS } from '../data/meals';
 import { normalizeKey } from '../lib/units';
 
 // Shared origin with other apps (e.g. "corner" from /workout/): never reuse that name.
@@ -35,6 +35,8 @@ export class MealsDb extends Dexie {
     });
     // v3: the family's longer meal list (and the catalog items it needs) for phones that already have data.
     this.version(3).stores({}).upgrade((tx) => addMissingStarters(tx, MORE_MEALS));
+    // v4: step-by-step recipes in "Priprema" for starter meals whose notes the family has not edited.
+    this.version(4).stores({}).upgrade((tx) => addRecipes(tx));
     this.on('populate', (tx) => seed(tx));
   }
 }
@@ -66,6 +68,17 @@ async function addMissingStarters(tx: Transaction, meals: Meal[]) {
   const mealTable = tx.table<Meal, string>('meals');
   const haveIds = new Set(await mealTable.toCollection().primaryKeys());
   await mealTable.bulkAdd(meals.filter((m) => !haveIds.has(m.id)));
+}
+
+async function addRecipes(tx: Transaction) {
+  const meals = tx.table<Meal, string>('meals');
+  const starters = new Map(STARTER_MEALS.map((m) => [m.id, m]));
+  await meals.toCollection().modify((meal) => {
+    const starter = starters.get(meal.id);
+    const before = NOTES_BEFORE_RECIPES.get(meal.id);
+    if (!starter || before === undefined) return;
+    if (meal.notes.trim() === '' || meal.notes.trim() === before.trim()) meal.notes = starter.notes;
+  });
 }
 
 export const db = new MealsDb();

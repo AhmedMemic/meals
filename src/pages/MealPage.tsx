@@ -102,7 +102,14 @@ export function MealPage() {
       {meal.notes && (
         <section>
           <h2 className="section-title">{s.meal.notes}</h2>
-          <p className={css.notes}>{meal.notes}</p>
+          <div className={css.notes}>
+            {meal.notes
+              .split('\n')
+              .filter((line) => line.trim())
+              .map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+          </div>
         </section>
       )}
     </Page>

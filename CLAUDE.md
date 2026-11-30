@@ -55,6 +55,9 @@ No AI SDK in the app. No other dependencies unless clearly worth it.
   for phones that already have data go in a new version's `upgrade` (v3: `MORE_MEALS` in
   `src/data/moreMeals.ts`, plus missing catalog items); deleted meals stay deleted.
 - All meals are halal (no pork, no alcohol). Untried meals are kept on purpose.
+- Every starter meal has numbered recipe steps in `src/data/recipes/` (by meal id without `s-`; a test
+  checks all meals have one). `meals.ts` puts them in `notes` ("Priprema"); v4 adds them on phones
+  only where the notes were not edited (`NOTES_BEFORE_RECIPES`).
 - **Dates** are local `YYYY-MM-DD` strings (`src/lib/dates.ts`); never `toISOString()`.
   Weeks start on Monday.
 - Ingredient amounts are for the **whole pot**, not per person. `amount: null` = "some"

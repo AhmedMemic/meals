@@ -4,6 +4,7 @@ import { normalizeKey } from '../lib/units';
 import { STARTER_CATALOG } from './catalog';
 import { STARTER_CATEGORIES } from './categories';
 import { STARTER_MEALS } from './meals';
+import { RECIPES } from './recipes';
 
 const categoryIds = new Set(STARTER_CATEGORIES.map((c) => c.id));
 const catalogKeys = new Map(STARTER_CATALOG.map((c) => [normalizeKey(c.name), c]));
@@ -40,6 +41,17 @@ describe('starter data', () => {
         // Same name as a catalog item, so the list merges and categories match.
         expect(catalogKeys.get(normalizeKey(i.name))?.category, where).toBe(i.category);
       }
+    }
+  });
+
+  it('has a step-by-step recipe for every meal', () => {
+    const ids = new Set(STARTER_MEALS.map((m) => m.id.slice(2)));
+    expect(Object.keys(RECIPES).filter((k) => !ids.has(k)), 'recipe without a meal').toEqual([]);
+    for (const m of STARTER_MEALS) {
+      const steps = RECIPES[m.id.slice(2)];
+      expect(steps, m.name).toBeDefined();
+      expect(steps!.length, m.name).toBeGreaterThanOrEqual(2);
+      expect(m.notes, m.name).toContain('1. ');
     }
   });
 

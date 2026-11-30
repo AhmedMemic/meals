@@ -1,5 +1,6 @@
 import { i, m, z } from './mealHelpers';
-import { MORE_MEALS } from './moreMeals';
+import { MORE_MEALS as MORE_BASE } from './moreMeals';
+import { RECIPES, recipeText } from './recipes';
 import type { Meal } from '../types';
 
 // Amounts are for the whole pot / tray for our family (2 adults), not per person.
@@ -234,7 +235,25 @@ const FIRST_MEALS: Meal[] = [
   ], { forBaby: true }),
 ];
 
-/** Added in database version 3, from the family's list of meals to try. */
-export { MORE_MEALS };
+// Old short notes that the recipe steps already say (soaking, "bez sača"…): not repeated above the steps.
+const NOTE_IN_STEPS = new Set([
+  'cevapi', 'pasticada', 'tiramisu', 'riba-beba', 'supa-beba', 'przena-riza', 'janjetina-sac', 'teletina-sac',
+  'svadbarski-kupus', 'teriyaki', 'falafel',
+]);
 
-export const STARTER_MEALS: Meal[] = [...FIRST_MEALS, ...MORE_MEALS];
+/** Notes before the recipes were added (database v3), to know which notes the family has not edited. */
+export const NOTES_BEFORE_RECIPES = new Map([...FIRST_MEALS, ...MORE_BASE].map((m) => [m.id, m.notes]));
+
+/** "Priprema": the short description (if it adds something) and the numbered recipe steps. */
+function withRecipe(meal: Meal): Meal {
+  const slug = meal.id.slice(2);
+  const steps = RECIPES[slug];
+  if (!steps) return meal;
+  const intro = meal.notes && !/noć prije/.test(meal.notes) && !NOTE_IN_STEPS.has(slug) ? meal.notes : '';
+  return { ...meal, notes: [intro, recipeText(steps)].filter(Boolean).join('\n\n') };
+}
+
+/** Added in database version 3, from the family's list of meals to try. */
+export const MORE_MEALS: Meal[] = MORE_BASE.map(withRecipe);
+
+export const STARTER_MEALS: Meal[] = [...FIRST_MEALS.map(withRecipe), ...MORE_MEALS];

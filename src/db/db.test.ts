@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
-import { MORE_MEALS, STARTER_MEALS } from '../data/meals';
+import { MORE_MEALS, NOTES_BEFORE_RECIPES, STARTER_MEALS } from '../data/meals';
 import { createBackup, parseBackup, restoreBackup } from '../lib/backup';
 import {
   addListItem,
@@ -120,6 +120,29 @@ describe('db', () => {
     // Catalog items the phone already learned are kept as they are.
     expect(await upgraded.catalog.get('bulgur')).toMatchObject({ category: 'ostalo', useCount: 3 });
     expect(await upgraded.catalog.get('kumin')).toMatchObject({ staple: true });
+    await upgraded.delete();
+  });
+
+  it('adds recipes to starter meals whose notes were not edited', async () => {
+    const name = `test-${n++}`;
+    const old = new Dexie(name);
+    old.version(3).stores({
+      meals: 'id, name', plan: '++id, date, mealId, sourceId', weeks: '++id, name', list: '++id, key',
+      catalog: 'key, useCount', categories: 'id, order', prices: '++id, key, store, date', deals: '++id, store, key',
+    });
+    const before = (id: string) => ({ ...STARTER_MEALS.find((m) => m.id === id)!, notes: NOTES_BEFORE_RECIPES.get(id)! });
+    await old.table('meals').bulkAdd([
+      before('s-grah'),
+      before('s-sarma'),
+      { ...before('s-burek'), notes: 'Mamin recept: više luka.' },
+    ]);
+    old.close();
+
+    const upgraded = new MealsDb(name);
+    await upgraded.open();
+    expect((await upgraded.meals.get('s-grah'))!.notes).toMatch(/^1\. Grah potopi/);
+    expect((await upgraded.meals.get('s-sarma'))!.notes).toContain('2. ');
+    expect((await upgraded.meals.get('s-burek'))!.notes).toBe('Mamin recept: više luka.');
     await upgraded.delete();
   });
 
