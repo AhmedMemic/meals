@@ -49,7 +49,7 @@ export interface Ingredient extends Qty {
   category: CategoryId;
 }
 
-export const MEAL_KINDS = ['corba', 'kuhano', 'peceno', 'pita', 'svakodnevno', 'dorucak', 'salata', 'slatko', 'beba'] as const;
+export const MEAL_KINDS = ['corba', 'kuhano', 'peceno', 'pita', 'svakodnevno', 'dorucak', 'salata', 'prilog', 'slatko', 'beba'] as const;
 export type MealKind = (typeof MEAL_KINDS)[number];
 
 export interface Meal {

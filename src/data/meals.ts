@@ -1,47 +1,12 @@
-import type { Ingredient, Meal, MealKind, Unit } from '../types';
-import { normalizeKey } from '../lib/units';
-import { STARTER_CATALOG } from './catalog';
+import { i, m, z } from './mealHelpers';
+import { MORE_MEALS } from './moreMeals';
+import type { Meal } from '../types';
 
 // Amounts are for the whole pot / tray for our family (2 adults), not per person.
-// Ingredient names must match a catalog item (checked by a test), so the
-// category comes from the catalog and the same ingredient always merges.
+// Ingredient names must match a catalog item (checked by a test).
 
-const byKey = new Map(STARTER_CATALOG.map((c) => [normalizeKey(c.name), c]));
-
-function i(name: string, amount: number, unit: Unit): Ingredient {
-  return { name, amount, unit, category: byKey.get(normalizeKey(name))?.category ?? 'ostalo' };
-}
-
-/** "Some" of a basic item (so, biber, ulje…). */
-function z(...names: string[]): Ingredient[] {
-  return names.map((name) => {
-    const c = byKey.get(normalizeKey(name));
-    return { name, amount: null, unit: c?.unit ?? 'kom', category: c?.category ?? 'ostalo' };
-  });
-}
-
-interface Opts {
-  days?: number;
-  forBaby?: boolean;
-  notes?: string;
-}
-
-function m(id: string, name: string, kind: MealKind, ingredients: Ingredient[], opts: Opts = {}): Meal {
-  return {
-    id: `s-${id}`,
-    name,
-    kind,
-    days: opts.days ?? 1,
-    ingredients,
-    notes: opts.notes ?? '',
-    favourite: false,
-    hidden: false,
-    forBaby: opts.forBaby ?? false,
-    builtin: true,
-  };
-}
-
-export const STARTER_MEALS: Meal[] = [
+/** The first starter meals (database version 1). */
+const FIRST_MEALS: Meal[] = [
   // Čorbe i supe
   m('begova-corba', 'Begova čorba', 'corba', [
     i('Pileći batak i karabatak', 0.6, 'kg'), i('Mrkva', 2, 'kom'), i('Korijen peršuna', 1, 'kom'), i('Celer', 1, 'kom'),
@@ -268,3 +233,8 @@ export const STARTER_MEALS: Meal[] = [
     i('Pileći file', 200, 'g'), i('Krompir', 0.2, 'kg'), i('Mrkva', 1, 'kom'),
   ], { forBaby: true }),
 ];
+
+/** Added in database version 3, from the family's list of meals to try. */
+export { MORE_MEALS };
+
+export const STARTER_MEALS: Meal[] = [...FIRST_MEALS, ...MORE_MEALS];

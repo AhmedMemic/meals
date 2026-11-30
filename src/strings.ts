@@ -37,6 +37,7 @@ export const s = {
     svakodnevno: 'Svakodnevno',
     dorucak: 'Doručak',
     salata: 'Salate',
+    prilog: 'Prilozi',
     slatko: 'Slatko',
     beba: 'Za bebu',
   } satisfies Record<MealKind, string>,

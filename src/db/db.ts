@@ -2,7 +2,7 @@ import Dexie, { type Table, type Transaction } from 'dexie';
 import type { CatalogItem, Category, Deal, ListItem, Meal, PlanEntry, PriceRecord, SavedWeek } from '../types';
 import { STARTER_CATEGORIES } from '../data/categories';
 import { STARTER_CATALOG } from '../data/catalog';
-import { STARTER_MEALS } from '../data/meals';
+import { MORE_MEALS, STARTER_MEALS } from '../data/meals';
 import { normalizeKey } from '../lib/units';
 
 // Shared origin with other apps (e.g. "corner" from /workout/): never reuse that name.
@@ -33,6 +33,8 @@ export class MealsDb extends Dexie {
       prices: '++id, key, store, date',
       deals: '++id, store, key',
     });
+    // v3: the family's longer meal list (and the catalog items it needs) for phones that already have data.
+    this.version(3).stores({}).upgrade((tx) => addMissingStarters(tx, MORE_MEALS));
     this.on('populate', (tx) => seed(tx));
   }
 }
@@ -54,6 +56,16 @@ function seed(tx: Transaction) {
   void tx.table('categories').bulkAdd(STARTER_CATEGORIES);
   void tx.table('catalog').bulkAdd(starterCatalog());
   void tx.table('meals').bulkAdd(STARTER_MEALS);
+}
+
+/** Adds starter catalog items and the given meals that the database does not have yet. */
+async function addMissingStarters(tx: Transaction, meals: Meal[]) {
+  const catalog = tx.table<CatalogItem, string>('catalog');
+  const haveKeys = new Set(await catalog.toCollection().primaryKeys());
+  await catalog.bulkAdd(starterCatalog().filter((c) => !haveKeys.has(c.key)));
+  const mealTable = tx.table<Meal, string>('meals');
+  const haveIds = new Set(await mealTable.toCollection().primaryKeys());
+  await mealTable.bulkAdd(meals.filter((m) => !haveIds.has(m.id)));
 }
 
 export const db = new MealsDb();

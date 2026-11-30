@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { STARTER_MEALS } from '../data/meals';
+import Dexie from 'dexie';
+import { MORE_MEALS, STARTER_MEALS } from '../data/meals';
 import { createBackup, parseBackup, restoreBackup } from '../lib/backup';
 import {
   addListItem,
@@ -79,6 +80,29 @@ describe('db', () => {
     await deleteMeal('s-grah', d);
     expect(await d.plan.count()).toBe(0);
     expect(await restoreStarterMeals(d)).toBe(1);
+  });
+
+  it('adds the new starter meals and catalog items to an older database', async () => {
+    const name = `test-${n++}`;
+    const old = new Dexie(name);
+    old.version(2).stores({
+      meals: 'id, name', plan: '++id, date, mealId, sourceId', weeks: '++id, name', list: '++id, key',
+      catalog: 'key, useCount', categories: 'id, order', prices: '++id, key, store, date', deals: '++id, store, key',
+    });
+    const first = STARTER_MEALS.filter((m) => !MORE_MEALS.includes(m));
+    await old.table('meals').bulkAdd(first.filter((m) => m.id !== 's-grah'));
+    await old.table('catalog').add({ key: 'bulgur', name: 'Bulgur', category: 'ostalo', staple: false, groups: [], useCount: 3, lastUsed: 1 });
+    old.close();
+
+    const upgraded = new MealsDb(name);
+    await upgraded.open();
+    // New meals arrive; a starter meal the family deleted stays deleted.
+    expect(await upgraded.meals.count()).toBe(STARTER_MEALS.length - 1);
+    expect(await upgraded.meals.get('s-mercimek')).toMatchObject({ name: 'Mercimek čorba' });
+    // Catalog items the phone already learned are kept as they are.
+    expect(await upgraded.catalog.get('bulgur')).toMatchObject({ category: 'ostalo', useCount: 3 });
+    expect(await upgraded.catalog.get('kumin')).toMatchObject({ staple: true });
+    await upgraded.delete();
   });
 
   it('round-trips a backup', async () => {

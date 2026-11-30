@@ -51,7 +51,10 @@ No AI SDK in the app. No other dependencies unless clearly worth it.
 ## Conventions
 - **Dexie schema:** changes always get a new `this.version(n)`; never edit an old
   version (real data lives in it). Starter data is seeded only on first open
-  (`populate`); "Vrati obrisana početna jela" re-adds missing starter meals.
+  (`populate`); "Vrati obrisana početna jela" re-adds missing starter meals. New starter meals
+  for phones that already have data go in a new version's `upgrade` (v3: `MORE_MEALS` in
+  `src/data/moreMeals.ts`, plus missing catalog items); deleted meals stay deleted.
+- All meals are halal (no pork, no alcohol). Untried meals are kept on purpose.
 - **Dates** are local `YYYY-MM-DD` strings (`src/lib/dates.ts`); never `toISOString()`.
   Weeks start on Monday.
 - Ingredient amounts are for the **whole pot**, not per person. `amount: null` = "some"
