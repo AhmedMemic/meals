@@ -64,6 +64,8 @@ export interface Meal {
   hidden: boolean;
   forBaby: boolean;
   builtin: boolean;
+  /** Ingredient keys ticked as "imam" on the meal page (at home or already bought). */
+  have?: string[];
 }
 
 export const SLOTS = ['dorucak', 'rucak', 'vecera', 'beba'] as const;

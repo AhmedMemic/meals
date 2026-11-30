@@ -11,6 +11,9 @@ import {
   removePlanEntry,
   replaceDeals,
   restoreStarterMeals,
+  addMissingToList,
+  clearHave,
+  setHave,
   savePrices,
   weekEntries,
 } from './actions';
@@ -73,6 +76,21 @@ describe('db', () => {
     await addMealToPlan('2026-10-20', 'vecera', 's-grah', 1, d);
     expect(await copyWeek('2026-10-19', '2026-10-26', d)).toBe(1);
     expect((await weekEntries('2026-10-26', d))[0]!.date).toBe('2026-10-27');
+  });
+
+  it('ticks what we have on a meal and adds the rest to the list', async () => {
+    await setHave('s-socivo', 'luk', true, d);
+    await setHave('s-socivo', 'mrkva', true, d);
+    await setHave('s-socivo', 'mrkva', false, d);
+    expect((await d.meals.get('s-socivo'))!.have).toEqual(['luk']);
+    await addListItem('2 mrkva', d);
+    expect(await addMissingToList('s-socivo', d)).toBe(8);
+    expect(await d.list.where('key').equals('luk').count()).toBe(0);
+    const mrkva = await d.list.where('key').equals('mrkva').first();
+    expect(mrkva!.qty).toEqual([{ amount: 4, unit: 'kom' }]);
+    expect(mrkva!.sources).toEqual(['Sočivo']);
+    await clearHave('s-socivo', d);
+    expect((await d.meals.get('s-socivo'))!.have).toEqual([]);
   });
 
   it('deletes and restores starter meals', async () => {

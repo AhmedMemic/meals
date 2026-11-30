@@ -1,7 +1,7 @@
 import type { CategoryId, Deal, ListItem, Meal, PlanEntry, PriceRecord, Qty, Slot, StoreId } from '../types';
 import { STARTER_MEALS } from '../data/meals';
 import { weekDays } from '../lib/dates';
-import { mergeDrafts, planToDrafts } from '../lib/list';
+import { mergeDrafts, missingDrafts, planToDrafts } from '../lib/list';
 import { entriesForMeal, fromSavedEntries, shiftEntries, toSavedEntries } from '../lib/plan';
 import { addQty, normalizeKey, parseQuickInput } from '../lib/units';
 import { db, type MealsDb } from './db';
@@ -165,6 +165,34 @@ export async function deleteMeal(id: string, d: MealsDb = db) {
   await d.transaction('rw', d.meals, d.plan, async () => {
     await d.plan.where('mealId').equals(id).delete();
     await d.meals.delete(id);
+  });
+}
+
+/** Ticks or unticks an ingredient as "imam" (at home or bought) on the meal page. */
+export async function setHave(mealId: string, key: string, has: boolean, d: MealsDb = db) {
+  await d.transaction('rw', d.meals, async () => {
+    const meal = await d.meals.get(mealId);
+    if (!meal) return;
+    const rest = (meal.have ?? []).filter((k) => k !== key);
+    await d.meals.update(mealId, { have: has ? [...rest, key] : rest });
+  });
+}
+
+export async function clearHave(mealId: string, d: MealsDb = db) {
+  await d.meals.update(mealId, { have: [] });
+}
+
+/** Adds the meal's unticked ingredients to the shopping list. Returns how many items. */
+export async function addMissingToList(mealId: string, d: MealsDb = db): Promise<number> {
+  return d.transaction('rw', [d.meals, d.catalog, d.list], async () => {
+    const meal = await d.meals.get(mealId);
+    if (!meal) return 0;
+    const catalog = new Map((await d.catalog.toArray()).map((c) => [c.key, c]));
+    const drafts = missingDrafts(meal, catalog);
+    const { updated, created } = mergeDrafts(await d.list.toArray(), drafts, Date.now());
+    await d.list.bulkPut(updated);
+    await d.list.bulkAdd(created);
+    return drafts.length;
   });
 }
 

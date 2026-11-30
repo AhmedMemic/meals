@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogItem, ListItem, Meal, PlanEntry } from '../types';
 import { STARTER_CATEGORIES } from '../data/categories';
-import { groupByCategory, listToText, mergeDrafts, planToDrafts } from './list';
+import { groupByCategory, listToText, mergeDrafts, missingDrafts, planToDrafts } from './list';
 
 const meal = (id: string, name: string, ingredients: Meal['ingredients']): Meal => ({
   id, name, kind: 'kuhano', days: 1, ingredients, notes: '', favourite: false, hidden: false, forBaby: false, builtin: false,
@@ -46,6 +46,17 @@ describe('planToDrafts', () => {
 
   it('marks staples from the catalog', () => {
     expect(planToDrafts([entry('a')], meals, catalog).find((d) => d.key === 'so')!.staple).toBe(true);
+  });
+});
+
+describe('missingDrafts', () => {
+  it('lists only ingredients not ticked as "imam"', () => {
+    const sarma = { ...meals.get('a')!, have: ['luk'] };
+    const drafts = missingDrafts(sarma, catalog);
+    expect(drafts.map((d) => d.name)).toEqual(['Mljeveno meso', 'So']);
+    expect(drafts[0]!.sources).toEqual(['Sarma']);
+    expect(drafts[1]!.staple).toBe(true);
+    expect(missingDrafts({ ...sarma, have: ['luk', 'mljeveno meso', 'so'] }, catalog)).toEqual([]);
   });
 });
 

@@ -36,7 +36,8 @@ const emptyRow = (): Row => ({ name: '', amount: '', unit: 'kom', category: 'ost
 
 export function MealEditPage() {
   const { id } = useParams();
-  const isNew = id === 'novo';
+  // /jela/novo has no id; /jela/:id/uredi edits that meal.
+  const isNew = !id;
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();

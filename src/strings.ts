@@ -136,6 +136,21 @@ export const s = {
     lasts: (n: number) => `traje ${n} dana`,
   },
 
+  meal: {
+    edit: 'Uredi jelo',
+    ingredients: 'Sastojci',
+    hint: 'Označi šta imaš kod kuće, a u prodavnici šta kupiš.',
+    missing: (n: number, total: number) => (n ? `Fali ${n} od ${total}` : 'Imaš sve'),
+    some: 'malo',
+    have: (n: string) => `Imam: ${n}`,
+    dontHave: (n: string) => `Nemam: ${n}`,
+    addMissing: (n: number) => `Dodaj u listu šta fali (${n})`,
+    added: (n: number) => `Dodano u listu: ${n}`,
+    clear: 'Poništi kvačice',
+    noIngredients: 'Ovo jelo nema sastojaka. Dodaj ih u „Uredi jelo“.',
+    notes: 'Priprema / bilješke',
+  },
+
   mealEdit: {
     titleNew: 'Novo jelo',
     titleEdit: 'Uredi jelo',

@@ -64,6 +64,8 @@ No AI SDK in the app. No other dependencies unless clearly worth it.
   not in the normal list.
 - Multi-day meals (pita, čorba): one cooked entry + leftover entries (`sourceId`) on the
   next days; leftovers add nothing to the list.
+- Meal page (`/jela/:id`, edit form at `/jela/:id/uredi`): ingredients as a checklist; ticks are
+  saved in `Meal.have` (ingredient keys, backed up). "Dodaj u listu šta fali" adds the unticked ones.
 - Plan → list is explicit ("Dodaj plan u listu"); entries get `inList` so they are not added twice.
 - Backup: JSON export via share sheet (falls back to .txt, then download); import accepts
   both; reminder after 7 days (`meals:lastBackup`).
