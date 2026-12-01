@@ -8,6 +8,8 @@ import { db } from '../db/db';
 import { createBackup, lastBackup, markBackedUp, parseBackup, restoreBackup, shareBackup } from '../lib/backup';
 import { shortDate } from '../lib/dates';
 import { s } from '../strings';
+import { useSyncStatus } from '../sync/status';
+import { signIn, signOut } from '../sync/sync';
 import css from './MorePage.module.css';
 
 export function MorePage() {
@@ -16,6 +18,7 @@ export function MorePage() {
   const [last, setLast] = useState(lastBackup);
   const fileInput = useRef<HTMLInputElement>(null);
   const toast = useToast();
+  const sync = useSyncStatus();
 
   async function exportData() {
     const r = await shareBackup(await createBackup());
@@ -38,6 +41,33 @@ export function MorePage() {
 
   return (
     <Page title={s.more.title}>
+      <section className={css.section}>
+        <h2 className="section-title">{s.sync.title}</h2>
+        <p className={css.text}>
+          {sync.phase === 'off' && s.sync.hintOff}
+          {sync.phase === 'connecting' && s.sync.connecting}
+          {sync.phase === 'on' && s.sync.on(sync.email ?? '')}
+          {sync.phase === 'error' && sync.error}
+        </p>
+        <div className={css.buttons}>
+          {sync.phase === 'off' ? (
+            <button type="button" className="btn btn-primary" onClick={() => void signIn()}>
+              {s.sync.signIn}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                if (confirm(s.sync.confirmSignOut)) void signOut();
+              }}
+            >
+              {s.sync.signOut}
+            </button>
+          )}
+        </div>
+      </section>
+
       <section className={css.section}>
         <h2 className="section-title">{s.more.backup}</h2>
         <p className={css.text}>

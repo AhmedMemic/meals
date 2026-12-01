@@ -178,7 +178,7 @@ export const s = {
   more: {
     title: 'Više',
     backup: 'Rezervna kopija',
-    backupHint: 'Svi podaci su samo na ovom telefonu. Redovno sačuvaj kopiju (npr. na Google Drive).',
+    backupHint: 'Redovno sačuvaj kopiju podataka (npr. na Google Drive).',
     lastBackup: (d: string | null) => (d ? `Zadnja kopija: ${d}` : 'Još nema rezervne kopije.'),
     exportBtn: 'Sačuvaj kopiju',
     importBtn: 'Učitaj kopiju',
@@ -195,6 +195,22 @@ export const s = {
     restoreStarters: 'Vrati obrisana početna jela',
     restored: (n: number) => (n ? `Vraćeno jela: ${n}` : 'Sva početna jela su već tu'),
     version: 'Verzija',
+  },
+
+  sync: {
+    title: 'Dijeljenje s porodicom',
+    hintOff:
+      'Prijavi se Google računom i plan, lista, jela i cijene biće isti na svim telefonima porodice. Prvi telefon koji se prijavi šalje svoje podatke, ostali ih preuzimaju.',
+    signIn: 'Prijavi se Google računom',
+    signOut: 'Odjavi se',
+    connecting: 'Povezivanje…',
+    on: (email: string) => `Povezano: ${email}. Promjene se same šalju na ostale telefone, i bez interneta čim se veza vrati.`,
+    confirmReplace:
+      'Porodica već ima podatke. Plan, lista, jela i cijene na ovom telefonu biće zamijenjeni podacima porodice. Nastaviti?',
+    confirmSignOut: 'Odjaviti se? Podaci ostaju na telefonu, ali se više neće dijeliti.',
+    notAllowed: 'Ovaj Google račun nema pristup. Dodaj ga u pravila (Rules) u Firebase konzoli.',
+    offline: 'Nema interneta. Povezivanje će se nastaviti čim se veza vrati.',
+    failed: (code: string) => `Povezivanje nije uspjelo (${code}).`,
   },
 
   deals: {

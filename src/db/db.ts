@@ -4,6 +4,7 @@ import { STARTER_CATEGORIES } from '../data/categories';
 import { STARTER_CATALOG } from '../data/catalog';
 import { MORE_MEALS, NOTES_BEFORE_RECIPES, STARTER_MEALS } from '../data/meals';
 import { normalizeKey } from '../lib/units';
+import { installTracking, type ChangeListener } from '../sync/tracker';
 
 // Shared origin with other apps (e.g. "corner" from /workout/): never reuse that name.
 export const DB_NAME = 'meals';
@@ -38,7 +39,11 @@ export class MealsDb extends Dexie {
     // v4: step-by-step recipes in "Priprema" for starter meals whose notes the family has not edited.
     this.version(4).stores({}).upgrade((tx) => addRecipes(tx));
     this.on('populate', (tx) => seed(tx));
+    installTracking(this, () => this.onLocalChange);
   }
+
+  /** Set while family sharing is on: every local change of a shared table is reported here. */
+  onLocalChange: ChangeListener | null = null;
 }
 
 export function starterCatalog(): CatalogItem[] {

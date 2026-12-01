@@ -33,7 +33,8 @@ Vite + React 18 + TypeScript (strict), react-router-dom with **HashRouter**
 Dexie + dexie-react-hooks (`useLiveQuery`), self-hosted Manrope via @fontsource
 (latin + latin-ext subsets only, for č ć š ž đ), plain CSS: tokens in
 `src/styles/tokens.css`, shared classes in `global.css`, CSS Modules per component.
-No AI SDK in the app. No other dependencies unless clearly worth it.
+No AI SDK in the app. Firebase (Auth + Firestore) for family sharing, loaded lazily.
+No other dependencies unless clearly worth it.
 
 ## Layout
 - `src/strings.ts` — **all UI text** (Bosnian only, no i18n system).
@@ -85,11 +86,17 @@ No AI SDK in the app. No other dependencies unless clearly worth it.
   (`image.isu.pub/<id>/jpg/page_<n>.jpg`); the Action downloads them and Claude reads them.
 - **Weekly sales:** `src/lib/weeklyDeals.ts` loads `deals.json` on app start if it is new to the
   phone and replaces each checked store's sales.
+- **Family sharing (`src/sync/`):** optional, switched on in Više with Google sign-in (popup, redirect
+  fallback). Dexie stays the local source; `tracker.ts` hooks report every write of the shared tables
+  (all except `deals`) and give `++id` tables random ids so phones never collide. `firebase.ts` mirrors
+  rows to Firestore `rows/{table~key}` (`{t, k, v, deleted, updatedAt}`, deletes stay as markers) and
+  listens only for docs newer than `meals:syncSince`. First phone uploads, later ones replace their
+  data. Project `jela-18840` (config in `sync/config.ts`, not secret); access rules (family Gmail
+  allowlist) live only in the Firebase console, never in the repo.
 - Theme "Paprika i bosiljak": dark only, paprika orange accent, basil green ticks.
   Touch targets ≥ 44 px, phone first.
 
 ## Ideas for later
 - Store per item (Bingo / Mercator / Penny / pijaca) with a list filter.
 - Konzum: konzum.ba did not resolve (Oct 2026), so its sales rely on Claude's web search.
-- Sync/sharing with family phones (currently: share list as text).
 - Pantry ("šta imamo kod kuće").
